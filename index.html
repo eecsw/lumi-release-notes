@@ -26,8 +26,11 @@
 <body>
   <h2>Software Release Notes</h2>
 
-  <p><strong>v2 hardware products:<br>v2.7.6 -- Latest Release</strong></p>
+  <p><strong>v2 hardware products:<br>v2.7.11 -- Latest Release</strong></p>
     <ul>
+      <li>Fixed: A project could lose its link to the cloud when another luminaire took over as the main unit — reports stopped, and registering the e-mail address again started a new, empty report history. The project now keeps its cloud identity when the main unit changes, and when the e-mail address is removed and registered again.</li>
+      <li>Fixed: After the main unit had restarted a few times, individual luminaires could stop responding to commands and firmware updates until they were switched off and on. If a luminaire does not take this update, switch its power off and on once and start the update again.</li>
+      <li>Improvement: More reliable start-up of the main unit.</li>
       <li>New: Password recovery for the web interface — the login page shows the project name and a recovery PIN that support can turn into a one-time access code.</li>
       <li>Improvement: The device list in the web interface now keeps a fixed order — each luminaire shows its permanent slot number, matching the Modbus register table.</li>
       <li>Fixed: Luminaires updated to v2.7.0 could stop detecting the connected emergency driver and show as an extender. Emergency driver detection works again after updating.</li>
@@ -90,8 +93,11 @@
 
   <br>
 
-  <p><strong>v1 hardware products:<br>v1.14.6 -- Latest Release</strong></p>
+  <p><strong>v1 hardware products:<br>v1.14.11 -- Latest Release</strong></p>
     <ul>
+      <li>Fixed: A project could lose its link to the cloud when another luminaire took over as the main unit — reports stopped, and registering the e-mail address again started a new, empty report history. The project now keeps its cloud identity when the main unit changes, and when the e-mail address is removed and registered again.</li>
+      <li>Fixed: After the main unit had restarted a few times, individual luminaires could stop responding to commands and firmware updates until they were switched off and on. If a luminaire does not take this update, switch its power off and on once and start the update again.</li>
+      <li>Improvement: More reliable start-up of the main unit.</li>
       <li>New: Password recovery for the web interface — the login page shows the project name and a recovery PIN that support can turn into a one-time access code.</li>
       <li>Improvement: The device list in the web interface now keeps a fixed order — each luminaire shows its permanent slot number, matching the Modbus register table.</li>
       <li>Fixed: Luminaires updated to v1.14.0 could stop detecting the connected emergency driver and show as an extender. Emergency driver detection works again after updating.</li>
@@ -164,13 +170,13 @@
 <table>
   <tr>
     <th></th>
-    <th>v2.7.6</th>
+    <th>v2.7.11</th>
     <th>v2.7.0</th>
     <th>v2.5.0</th>
     <th>v2.1.2</th>
     <th>v2.0.2</th>
     <th>v2.0.1</th>
-    <th>v1.14.6</th>
+    <th>v1.14.11</th>
     <th>v1.14.0</th>
     <th>v1.12.0</th>
     <th>v1.9.9</th>
@@ -178,7 +184,7 @@
     <th>v1.5.5</th>
   </tr>
   <tr>
-    <th>v2.7.6</th>
+    <th>v2.7.11</th>
     <td style="background:var(--ok)">✔️</td>
     <td style="background:var(--ok)">✔️</td>
     <td style="background:var(--no)">❌</td>
@@ -268,7 +274,7 @@
     <td style="background:var(--no)">❌</td>
   </tr>
   <tr>
-    <th>v1.14.6</th>
+    <th>v1.14.11</th>
     <td style="background:var(--no)">❌</td>
     <td style="background:var(--no)">❌</td>
     <td style="background:var(--no)">❌</td>
