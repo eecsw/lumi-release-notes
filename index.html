@@ -1,386 +1,140 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Release Notes & Compatibility Matrix</title>
-  <style>
-    :root{--bg:#f6f7f9;--card:#fff;--text:#1f2933;--muted:#5f6b7a;--line:#d9dee5;--accent:#1f5fbf;--head:#eef1f5;--ok:#e8f5ec;--no:#fbeeee}
-    @media (prefers-color-scheme: dark){:root{--bg:#14171b;--card:#1d2127;--text:#e6e9ee;--muted:#9aa5b3;--line:#323943;--accent:#6aa3f0;--head:#262c34;--ok:#1b3324;--no:#38201f}}
-    *{box-sizing:border-box}
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text)}
-    body>*{max-width:900px;margin-left:auto;margin-right:auto}
-    h2{margin:40px auto 12px;padding-bottom:6px;font-size:1.35rem;border-bottom:2px solid var(--accent)}
-    h2:first-child{margin-top:0}
-    p{margin:18px auto 4px}
-    p strong{font-size:1.02rem}
-    ul{margin-top:6px;padding:12px 16px 12px 36px;background:var(--card);border:1px solid var(--line);border-radius:8px}
-    li{margin:4px 0}
-    code{background:var(--head);padding:1px 5px;border-radius:4px}
-    table{border-collapse:collapse;margin-top:12px;display:block;overflow-x:auto;font-size:.9rem;background:var(--card)}
-    th,td{border:1px solid var(--line);padding:6px 12px;text-align:center;white-space:nowrap}
-    th{background:var(--head)}
-    tr:first-child th{position:sticky;top:0}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release Notes &amp; Compatibility</title>
+<meta name="description" content="Firmware release notes and version compatibility for v1, v2 and v3 emergency luminaires.">
+<style>
+@font-face{font-family:Overpass;src:url(fonts/overpass-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light dark;--wall:#eef2ef;--ink:#16281f;--soft:#4d6157;--rule:#c6d1ca;--sign:#00784a;--sign-ink:#fff;--off:#cfd9d3;--off-ink:#41564b;--link:#00683f;--amber:#ffd24a;--amber-ink:#2c2200;--rail:#8d9c94;--glow:0 14px 34px -12px rgba(0,120,74,.5)}
+@media (prefers-color-scheme:dark){:root{--wall:#12291f;--ink:#e9f2ec;--soft:#a9bfb3;--rule:#31503f;--sign:#00844f;--off:#1d3a2d;--off-ink:#a9bfb3;--link:#6fdba7;--rail:#56705f;--glow:0 0 70px rgba(0,190,115,.42)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 1.0625rem/1.55 Overpass,"Segoe UI",Roboto,Arial,sans-serif}
+.page{max-width:64rem;margin:0 auto;padding:clamp(2rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem) 5rem}
+h1,h2,h3,h4,p,ul{margin:0}
+h1{font-size:clamp(2.5rem,8vw,4.75rem);line-height:1;font-weight:800;letter-spacing:-.035em}
+.lead{max-width:36rem;margin-top:1rem;color:var(--soft);font-size:1.1875rem}
+/* the sign: two fields hanging from one rail, the chosen one is lit */
+.sign{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(3.5rem,8vw,5rem)}
+.sign::before,.sign::after{content:"";position:absolute;bottom:100%;width:3px;height:2rem;background:var(--rail)}
+.sign::before{left:12%}.sign::after{right:12%}
+.sign button{appearance:none;border:0;margin:0;font:inherit;text-align:left;cursor:pointer;background:var(--off);color:var(--off-ink);padding:clamp(1rem,3vw,1.75rem) clamp(1rem,3.5vw,2rem);display:grid;gap:.35rem;align-content:start;transition:background-color .18s,color .18s,box-shadow .3s}
+.sign button:first-child{border-radius:6px 0 0 6px}.sign button:last-child{border-radius:0 6px 6px 0}
+.sign button[aria-selected=true]{background:var(--sign);color:var(--sign-ink);box-shadow:var(--glow);z-index:1}
+.sign b{font-size:clamp(1.75rem,6vw,3.25rem);line-height:1;font-weight:800;letter-spacing:-.03em}
+.sign small{font-size:clamp(.9375rem,2.2vw,1.0625rem);line-height:1.3}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.sign button:focus-visible{z-index:2;outline-color:var(--ink)}
+.panel{margin-top:clamp(2rem,5vw,3.25rem)}
+.js .panel[hidden]{display:none}
+.release{border-bottom:1px solid var(--rule)}
+.release summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:15rem 1fr 1.25rem;gap:0 2rem;align-items:baseline;padding:1.15rem 0}
+.release summary::-webkit-details-marker{display:none}
+.release summary::after{content:"";width:.6rem;height:.6rem;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);align-self:center;justify-self:center;transition:transform .18s}
+.release[open] summary::after{transform:rotate(225deg)}
+.release h3{display:flex;flex-wrap:wrap;gap:0 1rem;font-size:1.3125rem;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums}
+.gist{color:var(--soft)}
+.release summary:hover .gist{color:var(--ink)}
+.release.first h3{display:grid;font-size:clamp(1.875rem,5vw,2.375rem);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.release.first .gist{color:var(--ink);font-weight:700}
+.notes{padding:0 3.25rem 2.25rem 17rem}
+.notes>*+*{margin-top:1.5rem}
+.includes{color:var(--soft)}
+.before{background:var(--amber);color:var(--amber-ink);padding:1rem 1.25rem 1.05rem;border-radius:4px}
+.before h4{font-size:1.0625rem}
+.kind h4{font-size:1.0625rem;font-weight:700;margin-bottom:.35rem}
+.notes ul,.block>ul{padding-left:1.15rem;max-width:42rem}
+.notes li+li,.block>ul li+li{margin-top:.45rem}
+li::marker{color:var(--link)}
+code{font-size:.92em;overflow-wrap:anywhere}
+.block{margin-top:4rem;max-width:64rem}
+.block h2{font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.block h3{font-size:1.125rem;margin:1.5rem 0 .5rem}
+.block>p{max-width:42rem;margin-top:.75rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 3rem;margin-bottom:1.75rem}
+.lines{list-style:none;padding:0;display:grid;gap:.6rem}
+.lines li{display:flex;width:fit-content;max-width:100%;background:var(--sign);color:var(--sign-ink);border-radius:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.lines span{padding:.45rem .9rem .35rem}
+.lines span+span{border-left:2px solid var(--wall)}
+@media (max-width:48rem){
+ .release summary{grid-template-columns:1fr 1.25rem;gap:.15rem 1rem}
+ .release .gist{grid-column:1;grid-row:2}
+ .release summary::after{grid-column:2;grid-row:1}
+ .notes{padding:0 0 2rem}
+ .pair{grid-template-columns:1fr}
+ .lines span{padding-inline:.65rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.sign{display:none}.js .panel[hidden]{display:block}}
+</style>
 </head>
 <body>
-  <h2>Software Release Notes</h2>
-
-  <p><strong>v2 hardware products:<br>v2.7.14 -- Latest Release</strong></p>
-    <ul>
-      <li>Fixed: In buildings with several WiFi access points, a project could split into two separate groups after a power cut, so that only some of the luminaires were visible. The groups now find each other and join again automatically, usually within a few minutes.</li>
-      <li>Fixed: Starting a firmware update could make the main unit stop responding, mostly in large projects. The update <strong>to</strong> this version still starts with the old software: if the main unit stops responding, switch its power off and on once and start the update again.</li>
-      <li>Fixed: After an interrupted firmware upload, the main unit no longer refreshed the status of the luminaires until it was restarted.</li>
-      <li>Fixed: Two luminaires could show the same Modbus slot number after another luminaire had taken over as the main unit.</li>
-    </ul>
-
-    <p><strong>v2.7.11</strong></p>
-    <ul>
-      <li>Fixed: A project could lose its link to the cloud when another luminaire took over as the main unit — reports stopped, and registering the e-mail address again started a new, empty report history. The project now keeps its cloud identity when the main unit changes, and when the e-mail address is removed and registered again.</li>
-      <li>Fixed: After the main unit had restarted a few times, individual luminaires could stop responding to commands and firmware updates until they were switched off and on. If a luminaire does not take this update, switch its power off and on once and start the update again.</li>
-      <li>Improvement: More reliable start-up of the main unit.</li>
-      <li>New: Password recovery for the web interface — the login page shows the project name and a recovery PIN that support can turn into a one-time access code.</li>
-      <li>Improvement: The device list in the web interface now keeps a fixed order — each luminaire shows its permanent slot number, matching the Modbus register table.</li>
-      <li>Fixed: Luminaires updated to v2.7.0 could stop detecting the connected emergency driver and show as an extender. Emergency driver detection works again after updating.</li>
-      <li>Fixed: Function test, duration test, stop and identify commands were not carried out by the emergency driver.</li>
-      <li>Fixed: After commissioning a project from the mobile app, luminaires could show as an extender until the main unit was restarted.</li>
-      <li>Improvement: More free memory after commissioning, for more reliable firmware updates.</li>
-    </ul>
-
-    <p><strong>v2.7.0</strong></p>
-    <ul>
-      <li>New: Firmware updates are checked for the correct product brand and hardware generation before installation, preventing mismatched upgrades.</li>
-      <li>New: Clearer messages in the mobile app when a firmware update cannot be started.</li>
-      <li>Improvement: A firmware update now reaches every luminaire in the project, not only the ones on the same version as the main unit.</li>
-      <li>Improvement: An interrupted commissioning from the mobile app is now cancelled cleanly, so the luminaire can be commissioned again straight away.</li>
-      <li>Improvement: More reliable communication with a wider range of emergency drivers.</li>
-      <li>Improvement: More reliable network joining and recovery after a restart.</li>
-      <li>Fixed: The web interface password could be reset in rare cases.</li>
-      <li>Security and stability updates.</li>
-    </ul>
-
-    <p><strong>v2.5.0</strong></p>
-  <ul>
-    <li>New: Language support is added for the web interface: German, Dutch, Swedish, Norwegian, English, Turkish, Danish, Finnish.</li>
-    <li>New: Help section with more information how to use the system.</li>
-    <li>New: Identify button is added for each luminarie in commissioning mode.</li>
-    <li>New: LED status blinking is limited to one hour post-boot for all non-commissioned units.</li>
-    <li>New: Memory improvements for the first-time commissioning</li>
-    <li>New: Login page lockout timer is added for throttling.</li>
-    <li>Improvement: Streamlined the embedded web interface for better usability and cross-device compatibility.</li>
-    <li>Security and stability updates.</li>
-    <li>Mobile App: Hardware and firmware compatibility is verified before applying an OTA update, preventing mismatched upgrades.</li>
-    <li>Mobile App: Firmware Update section has been moved to the main page.</li>
-    <li>Mobile App: A new button 'Projects' has been added to the main page to search for all projects on the WiFi network.</li>
-    <li>Mobile App: New language options have been added.</li>
-  </ul>
-
-  <p><strong>v2.1.2</strong></p>
-  <ul>
-    <li>Fixed web server disappearing after a prolong usage of the system</li>
-    <li>Added the ability to fetch emergency lighting reports from the local web interface</li>
-    <li>Fixed system stability causing too dynamic reorganization of luminaries</li>
-    <li>Improved OTA reliability significantly</li>
-    <li>Cloud improvements for saving emergency lighting reports for up to 3 years</li>
-    <li>The email feature is disabled until confirmed via the activation link</li>
-    <li>Security updates</li>
-    <li>Performance enchancements</li>
-  </ul>
-
-  <p><strong>v2.0.2</strong></p>
-  <ul>
-    <li>Added Firmware Version column to monitoring page</li>
-    <li>Added Signal Strength (RSSI) column to monitoring page (default -120 if unknown)</li>
-  </ul>
-
-  <p><strong>v2.0.1</strong></p>
-  <ul>
-    <li>Web interface redesign</li>
-    <li>New feature: Project Information section (Project Name, IP Address, Device ID, Total Devices)</li>
-  </ul>
-
-  <br>
-
-  <p><strong>v1 hardware products:<br>v1.14.14 -- Latest Release</strong></p>
-    <ul>
-      <li>Fixed: In buildings with several WiFi access points, a project could split into two separate groups after a power cut, so that only some of the luminaires were visible. The groups now find each other and join again automatically, usually within a few minutes.</li>
-      <li>Fixed: Starting a firmware update could make the main unit stop responding, mostly in large projects. The update <strong>to</strong> this version still starts with the old software: if the main unit stops responding, switch its power off and on once and start the update again.</li>
-      <li>Fixed: After an interrupted firmware upload, the main unit no longer refreshed the status of the luminaires until it was restarted.</li>
-      <li>Fixed: Two luminaires could show the same Modbus slot number after another luminaire had taken over as the main unit.</li>
-    </ul>
-
-    <p><strong>v1.14.11</strong></p>
-    <ul>
-      <li>Fixed: A project could lose its link to the cloud when another luminaire took over as the main unit — reports stopped, and registering the e-mail address again started a new, empty report history. The project now keeps its cloud identity when the main unit changes, and when the e-mail address is removed and registered again.</li>
-      <li>Fixed: After the main unit had restarted a few times, individual luminaires could stop responding to commands and firmware updates until they were switched off and on. If a luminaire does not take this update, switch its power off and on once and start the update again.</li>
-      <li>Improvement: More reliable start-up of the main unit.</li>
-      <li>New: Password recovery for the web interface — the login page shows the project name and a recovery PIN that support can turn into a one-time access code.</li>
-      <li>Improvement: The device list in the web interface now keeps a fixed order — each luminaire shows its permanent slot number, matching the Modbus register table.</li>
-      <li>Fixed: Luminaires updated to v1.14.0 could stop detecting the connected emergency driver and show as an extender. Emergency driver detection works again after updating.</li>
-      <li>Fixed: Function test, duration test, stop and identify commands were not carried out by the emergency driver.</li>
-      <li>Fixed: After commissioning a project from the mobile app, luminaires could show as an extender until the main unit was restarted.</li>
-      <li>Improvement: More free memory after commissioning, for more reliable firmware updates.</li>
-    </ul>
-
-    <p><strong>v1.14.0</strong></p>
-    <ul>
-      <li>New: Firmware updates are checked for the correct product brand and hardware generation before installation, preventing mismatched upgrades.</li>
-      <li>New: Clearer messages in the mobile app when a firmware update cannot be started.</li>
-      <li>Improvement: A firmware update now reaches every luminaire in the project, not only the ones on the same version as the main unit.</li>
-      <li>Improvement: An interrupted commissioning from the mobile app is now cancelled cleanly, so the luminaire can be commissioned again straight away.</li>
-      <li>Improvement: More reliable communication with a wider range of emergency drivers.</li>
-      <li>Improvement: More reliable network joining and recovery after a restart.</li>
-      <li>Fixed: The web interface password could be reset in rare cases.</li>
-      <li>Security and stability updates.</li>
-    </ul>
-
-    <p><strong>v1.12.0</strong></p>
-  <ul>
-    <li>New: Language support is added for the web interface: German, Dutch, Swedish, Norwegian, English, Turkish, Danish, Finnish.</li>
-    <li>New: Help section with more information how to use the system.</li>
-    <li>New: Identify button is added for each luminarie in commissioning mode.</li>
-    <li>New: LED status blinking is limited to one hour post-boot for all non-commissioned units.</li>
-    <li>New: Memory improvements for the first-time commissioning</li>
-    <li>New: Login page lockout timer is added for throttling.</li>
-    <li>Improvement: Streamlined the embedded web interface for better usability and cross-device compatibility.</li>
-    <li>Security and stability updates.</li>
-    <li>Mobile App: Hardware and firmware compatibility is verified before applying an OTA update, preventing mismatched upgrades.</li>
-    <li>Mobile App: Firmware Update section has been moved to the main page.</li>
-    <li>Mobile App: A new button 'Projects' has been added to the main page to search for all projects on the WiFi network.</li>
-    <li>Mobile App: New language options have been added.</li>
-  </ul>
-
-  <p><strong>v1.9.9</strong></p>
-  <ul>
-    <li>Fixed web server disappearing after a prolong usage of the system</li>
-    <li>Added the ability to fetch emergency lighting reports from the local web interface</li>
-    <li>Fixed system stability causing too dynamic reorganization of luminaries</li>
-    <li>Improved OTA reliability significantly</li>
-    <li>Cloud improvements for saving emergency lighting reports for up to 3 years</li>
-    <li>The email feature is disabled until confirmed via the activation link</li>
-    <li>Security updates</li>
-    <li>Performance enchancements</li>
-  </ul>
-
-  <p><strong>v1.6.7</strong></p>
-  <ul>
-    <li>Web interface redesign</li>
-    <li>New feature: Project Information section (Project Name, IP Address, Device ID, Total Devices)</li>
-  </ul>
-
-  <p><strong>v1.5.5</strong></p>
-  <ul>
-    <li>Fixed an issue where duplicate projects could appear due to mDNS, causing multiple meshes like
-<code>projectname-2.local</code>.
-        Now duplicate mesh creation is prevented</li>
-  </ul>
-
-  <h2>Hardware Release Notes</h2>
-  <p><strong>v2.0</strong></p>
-  <ul>
-    <li>Fixed internal RAM supply voltage</li>
-    <li>Changed the pin for emergency driver communication</li>
-  </ul>
-
-<h2>Software Compatibility Matrix</h2>
-<table>
-  <tr>
-    <th></th>
-    <th>v2.7.14<br>v2.7.11</th>
-    <th>v2.7.0</th>
-    <th>v2.5.0</th>
-    <th>v2.1.2</th>
-    <th>v2.0.2</th>
-    <th>v2.0.1</th>
-    <th>v1.14.14<br>v1.14.11</th>
-    <th>v1.14.0</th>
-    <th>v1.12.0</th>
-    <th>v1.9.9</th>
-    <th>v1.6.7</th>
-    <th>v1.5.5</th>
-  </tr>
-  <tr>
-    <th>v2.7.14<br>v2.7.11</th>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v2.7.0</th>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v2.5.0</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v2.1.2</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v2.0.2</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v2.0.1</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v1.14.14<br>v1.14.11</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v1.14.0</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v1.12.0</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-  </tr>
-  <tr>
-    <th>v1.9.9</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-  </tr>
-  <tr>
-    <th>v1.6.7</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-  </tr>
-  <tr>
-    <th>v1.5.5</th>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--no)">❌</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-    <td style="background:var(--ok)">✔️</td>
-  </tr>
-</table>
-<p>It is recommended to make sure all luminaries in a system have be the same FW version. Restart the OTA
-process if there are luminaries with different FW version</p>
+<main class="page">
+<header><h1>Release notes</h1><p class="lead">What changed in each firmware version, and which versions work together. The first digit of the firmware version is the hardware generation of the luminaire.</p></header>
+<div class="sign" role="tablist" aria-label="Hardware generation">
+<button type="button" role="tab" id="tab-12" aria-controls="panel-12" aria-selected="true"><b>v1 &amp; v2</b><small>Latest: v2.7.14 and v1.14.14</small></button>
+<button type="button" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false"><b>v3</b><small>Preliminary: v3.0.33, Early Access Program</small></button>
+</div>
+<div class="panel" id="panel-12" role="tabpanel" aria-labelledby="tab-12">
+<details class="release first" open>
+<summary><h3><span class="ver">v2.7.14</span><span class="ver">v1.14.14</span></h3><span class="gist">Latest release</span></summary>
+<div class="notes"><p class="includes">Includes everything from v2.7.11 and v1.14.11.</p>
+<aside class="before"><h4>Before you update</h4><p>The update to this version still starts with the old software. If the main unit stops responding, or a luminaire does not take the update, switch its power off and on once and start the update again.</p></aside><section class="kind"><h4>New</h4><ul><li>Password recovery for the web interface. The login page shows the project name and a recovery PIN that support can turn into a one-time access code.</li></ul></section><section class="kind"><h4>Improved</h4><ul><li>The device list in the web interface keeps a fixed order. Each luminaire shows its permanent slot number, matching the Modbus register table.</li><li>More reliable start-up of the main unit.</li><li>More free memory after commissioning, for more reliable firmware updates.</li></ul></section><section class="kind"><h4>Fixed</h4><ul><li>In buildings with several WiFi access points, a project could split into two separate groups after a power cut, so that only some of the luminaires were visible. The groups now find each other and join again automatically, usually within a few minutes.</li><li>Starting a firmware update could make the main unit stop responding, mostly in large projects.</li><li>After an interrupted firmware upload, the main unit no longer refreshed the status of the luminaires until it was restarted.</li><li>Two luminaires could show the same Modbus slot number after another luminaire had taken over as the main unit.</li><li>A project could lose its link to the cloud when another luminaire took over as the main unit. Reports stopped, and registering the e-mail address again started a new, empty report history. The project now keeps its cloud identity when the main unit changes, and when the e-mail address is removed and registered again.</li><li>After the main unit had restarted a few times, individual luminaires could stop responding to commands and firmware updates until they were switched off and on.</li><li>Luminaires updated to v2.7.0 or v1.14.0 could stop detecting the connected emergency driver and show as an extender. Emergency driver detection works again after updating.</li><li>Function test, duration test, stop and identify commands were not carried out by the emergency driver.</li><li>After commissioning a project from the mobile app, luminaires could show as an extender until the main unit was restarted.</li></ul></section></div>
+</details>
+<details class="release">
+<summary><h3><span class="ver">v2.7.0</span><span class="ver">v1.14.0</span></h3><span class="gist">Safer updates that reach every luminaire</span></summary>
+<div class="notes"><section class="kind"><h4>New</h4><ul><li>Firmware updates are checked for the correct product brand and hardware generation before installation, preventing mismatched upgrades.</li><li>Clearer messages in the mobile app when a firmware update cannot be started.</li></ul></section><section class="kind"><h4>Improved</h4><ul><li>A firmware update now reaches every luminaire in the project, not only the ones on the same version as the main unit.</li><li>An interrupted commissioning from the mobile app is now cancelled cleanly, so the luminaire can be commissioned again straight away.</li><li>More reliable communication with a wider range of emergency drivers.</li><li>More reliable network joining and recovery after a restart.</li><li>Security and stability updates.</li></ul></section><section class="kind"><h4>Fixed</h4><ul><li>The web interface password could be reset in rare cases.</li></ul></section></div>
+</details>
+<details class="release">
+<summary><h3><span class="ver">v2.5.0</span><span class="ver">v1.12.0</span></h3><span class="gist">Eight languages and a help section</span></summary>
+<div class="notes"><section class="kind"><h4>New</h4><ul><li>Language support for the web interface: German, Dutch, Swedish, Norwegian, English, Turkish, Danish and Finnish.</li><li>Help section with more information on how to use the system.</li><li>Identify button for each luminaire in commissioning mode.</li><li>LED status blinking is limited to one hour after start-up for all non-commissioned units.</li><li>Memory improvements for first-time commissioning.</li><li>Login page lockout timer to slow down repeated attempts.</li></ul></section><section class="kind"><h4>Improved</h4><ul><li>Streamlined web interface for better usability and cross-device compatibility.</li><li>Security and stability updates.</li></ul></section><section class="kind"><h4>Mobile app</h4><ul><li>Hardware and firmware compatibility is verified before an update is applied, preventing mismatched upgrades.</li><li>The Firmware Update section has moved to the main page.</li><li>A new Projects button on the main page searches for all projects on the WiFi network.</li><li>New language options.</li></ul></section></div>
+</details>
+<details class="release">
+<summary><h3><span class="ver">v2.1.2</span><span class="ver">v1.9.9</span></h3><span class="gist">Emergency lighting reports in the web interface</span></summary>
+<div class="notes"><section class="kind"><h4>New</h4><ul><li>Emergency lighting reports can be fetched from the local web interface.</li><li>Emergency lighting reports are saved in the cloud for up to 3 years.</li></ul></section><section class="kind"><h4>Improved</h4><ul><li>Significantly more reliable firmware updates.</li><li>The email feature stays disabled until it is confirmed via the activation link.</li><li>Security updates.</li><li>Performance enhancements.</li></ul></section><section class="kind"><h4>Fixed</h4><ul><li>The web server could disappear after prolonged use of the system.</li><li>Luminaires reorganized their network too often, which affected system stability.</li></ul></section></div>
+</details>
+<details class="release">
+<summary><h3><span class="ver">v2.0.2</span></h3><span class="gist">Two new columns on the monitoring page</span></summary>
+<div class="notes"><section class="kind"><h4>New</h4><ul><li>Firmware Version column on the monitoring page.</li><li>Signal Strength (RSSI) column on the monitoring page (default &minus;120 if unknown).</li></ul></section></div>
+</details>
+<details class="release">
+<summary><h3><span class="ver">v2.0.1</span><span class="ver">v1.6.7</span></h3><span class="gist">Web interface redesign</span></summary>
+<div class="notes"><section class="kind"><h4>New</h4><ul><li>Redesigned web interface.</li><li>Project Information section with Project Name, IP Address, Device ID and Total Devices.</li></ul></section></div>
+</details>
+<details class="release">
+<summary><h3><span class="ver">v1.5.5</span></h3><span class="gist">No more duplicate projects</span></summary>
+<div class="notes"><section class="kind"><h4>Fixed</h4><ul><li>Duplicate projects could appear on the network, such as <code>projectname-2.local</code>. Duplicates are now prevented.</li></ul></section></div>
+</details>
+<section class="block" aria-labelledby="compat"><h2 id="compat">Which versions work together</h2>
+<p>All luminaires in a project should run the same firmware version. Versions on the same line can work together in one project; versions on different lines cannot.</p>
+<div class="pair"><div><h3>v2 hardware</h3><ul class="lines"><li><span>v2.7.14</span><span>v2.7.11</span><span>v2.7.0</span></li><li><span>v2.5.0</span></li><li><span>v2.1.2</span><span>v2.0.2</span><span>v2.0.1</span></li></ul></div>
+<div><h3>v1 hardware</h3><ul class="lines"><li><span>v1.14.14</span><span>v1.14.11</span><span>v1.14.0</span></li><li><span>v1.12.0</span></li><li><span>v1.9.9</span><span>v1.6.7</span><span>v1.5.5</span></li></ul></div></div>
+<p>v1 and v2 firmware cannot work together in one project. If luminaires show different firmware versions after an update, start the update again.</p></section>
+<section class="block" aria-labelledby="hw"><h2 id="hw">Hardware changes</h2><h3>v2.0</h3><ul><li>Fixed the internal RAM supply voltage.</li><li>Changed the pin for emergency driver communication.</li></ul></section>
+</div>
+<div class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+<details class="release first" open>
+<summary><h3><span class="ver">v3.0.33</span></h3><span class="gist">Preliminary, Early Access Program release</span></summary>
+<div class="notes"><aside class="before"><h4>This is a preliminary release</h4><p>v3 is available through the Early Access Program. Functions can still change before the general release.</p></aside><section class="kind"><h4>New</h4><ul><li>Test schedule: function and duration tests run only on the days and in the time window you allow, with blackout dates for holidays and events. Duration tests are staggered so the building keeps its emergency lighting.</li><li>Signed compliance records: a commissioning handoff certificate, a certificate for every later addition or removal, and a read-only project history.</li><li>Commissioning by QR sticker: scan the sticker of the first luminaire with the mobile app, and the other luminaires join the project by themselves.</li><li>Optional automatic firmware updates: the main unit checks once a day and updates the whole project.</li></ul></section><section class="kind"><h4>Security</h4><ul><li>Luminaires accept only firmware that is digitally signed by the manufacturer.</li><li>Each luminaire has its own certificate for the cloud connection.</li><li>Cloud services stay off until you switch them on. While they are off, the project sends nothing to the cloud.</li></ul></section><section class="kind"><h4>What you need</h4><ul><li>Generation 3 (v3) luminaires. This firmware does not run on v1 or v2 hardware.</li><li>Mobile app v1.2.0 or later, on a phone or tablet with Bluetooth and a camera.</li><li>A 2.4 GHz WiFi network. One project can have up to 40 luminaires.</li></ul></section></div>
+</details>
+<section class="block" aria-labelledby="compat3"><h2 id="compat3">Using v3 with v1 or v2 luminaires</h2><p>Contact support before you add v3 luminaires to a project with v1 or v2 luminaires. The existing luminaires must first be updated to v2.7.14 or v1.14.14.</p></section>
+</div>
+</main>
+<script>
+(function(){
+ var root=document.documentElement,tabs=[].slice.call(document.querySelectorAll('[role=tab]')),ids=['v1-v2','v3'];
+ root.classList.add('js');
+ function show(i,push){tabs.forEach(function(t,n){var on=n===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});
+  if(push)history.replaceState(null,'','#'+ids[i])}
+ function fromHash(){var i=ids.indexOf(location.hash.slice(1));show(i<0?0:i)}
+ tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i,true)});
+  t.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();var n=(i+d+tabs.length)%tabs.length;show(n,true);tabs[n].focus()})});
+ addEventListener('hashchange',fromHash);
+ addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+ fromHash();
+})();
+</script>
 </body>
 </html>
